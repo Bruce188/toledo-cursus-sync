@@ -25,3 +25,8 @@
 - `vakken.json`: `{"<Fase>/<Vak>": {"code": "OBI66A", "bron": "Toledo 2026-27"}}`.
 - Samenvattingen tussen de markers blijven bewaard bij elke herbouw. Om alleen INDEX.md te verversen:
   `python3 -c "import sys,json;sys.path.insert(0,'_llm/tools');import build_index as b;b.write_index('.',json.load(open('_llm/index.json'))['bestanden'],json.load(open('_llm/vakken.json')))"`
+
+## In- en uitschrijven (b/c)
+- Toledo-portal, tegel → ⋯ ("Informatie en instellingen"): het tabblad Informatie toont "Reden van inschrijving" (Automatische/Manuele inschrijving) en de status (Beschikbaar/Onbeschikbaar). Het tabblad Instellingen → Beheer → "Schrijf uit" werkt alleen bij een manuele inschrijving.
+- In de API (`users/{id}/courses`) zie je geen reden. Gebruik het veld `created` (de datum van de inschrijving), of vergelijk met de lijst van vóór de manuele inschrijvingen.
+- Status "Onbeschikbaar" (vaak semester 2) geeft 403. Dat vak kan pas gedownload worden als de docent het opent.
