@@ -27,6 +27,9 @@
   `python3 -c "import sys,json;sys.path.insert(0,'_llm/tools');import build_index as b;b.write_index('.',json.load(open('_llm/index.json'))['bestanden'],json.load(open('_llm/vakken.json')))"`
 
 ## In- en uitschrijven (b/c)
+- Snelste weg: pagina "Schrijf in als student" (`icts-p-toledo-bizz-ui.cloud.icts.kuleuven.be/learningUnits/enroll?query=<code>`). Per jaargang zie je een rij met Inschrijven, Uitschrijven of Gesloten. De formulieren (`_csrf`, `lu_id`, `method=enroll|delete`, `enrollmentId`) post je naar dezelfde URL. `toledo_enroll.js` doet dit en controleert achteraf of het gelukt is.
+- Codes die Toledo niet kent (bv. HBI06C/HBI07C): zoek op naam. Het vak heeft dan vaak een nieuwe code (HBI28c/HBI65b).
+- Gesloten: zelf inschrijven kan niet; de docent of de Toledo-beheerder moet je toevoegen.
 - Toledo-portal, tegel → ⋯ ("Informatie en instellingen"): het tabblad Informatie toont "Reden van inschrijving" (Automatische/Manuele inschrijving) en de status (Beschikbaar/Onbeschikbaar). Het tabblad Instellingen → Beheer → "Schrijf uit" werkt alleen bij een manuele inschrijving.
 - In de API (`users/{id}/courses`) zie je geen reden. Gebruik het veld `created` (de datum van de inschrijving), of vergelijk met de lijst van vóór de manuele inschrijvingen.
 - Status "Onbeschikbaar" (vaak semester 2) geeft 403. Dat vak kan pas gedownload worden als de docent het opent.
