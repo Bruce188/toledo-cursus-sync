@@ -25,8 +25,15 @@ Open Toledo in Chrome, open het Claude-zijpaneel en vraag bijvoorbeeld:
 
 > Download al mijn Toledo-cursusmateriaal naar `C:\Users\<jij>\OneDrive\Documenten\SCHOOL` en maak er een index van.
 
-Claude stelt dan alleen de vragen die nodig zijn: welke ruimtes geen cursus zijn, en of vakken uit
-een oud curriculum samengevoegd moeten worden.
+Claude leest eerst je ISP en vraagt of je **alle vakken uit je ISP** wilt downloaden of **alleen de
+vakken die je opgenomen hebt**. Daarna vraagt het alleen nog of vakken uit een oud curriculum
+samengevoegd moeten worden.
+
+## Zuinig met tokens
+De skill zelf is ongeveer 1,5 KB. De crawler wordt in Toledo via jsDelivr geladen met een script-tag van
+één regel, in plaats van de code in de chat te plakken. Python-scripts worden alleen uitgevoerd, niet
+gelezen. Details en valkuilen staan apart in `references/details.md` en worden alleen geladen als er
+iets misloopt.
 
 ## Goed om te weten
 - Vakken van vorige academiejaren worden afgesloten (403). Download dus voor het einde van het jaar.
@@ -35,8 +42,15 @@ een oud curriculum samengevoegd moeten worden.
 - Quizzen, LTI-tools (bijvoorbeeld video-platforms en NetAcad) en externe links zijn geen bestanden en
   worden niet gedownload.
 
+## Verwante projecten
+Algemene Blackboard-downloaders bestaan al, bijvoorbeeld [BlackboardSync](https://github.com/sanjacob/BlackboardSync)
+(periodieke download) en [blackboard-mcp](https://github.com/Mattlo0546/blackboard-mcp) (MCP-server voor Ultra).
+Deze skill is specifiek voor Toledo: hij gebruikt de fases uit je ISP, voegt samen met de mappen die je
+al hebt en bouwt een index voor LLM-agents.
+
 ## Bestanden
 - `SKILL.md`: de werkwijze voor Claude
-- `scripts/toledo_crawl.js`: Toledo-crawler en zip-downloader (draait in het Toledo-tabblad)
+- `scripts/toledo_crawl.js` / `.min.js`: Toledo-crawler en zip-downloader (draait in het Toledo-tabblad; `.min.js` wordt geladen)
+- `references/details.md`: valkuilen en exacte commando's
 - `scripts/extract_zips.py`: uitpakken zonder dubbels
 - `scripts/build_index.py`: de gelaagde index (incrementeel, verdraagt een onderbroken run)

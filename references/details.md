@@ -1,0 +1,27 @@
+# Details en valkuilen (enkel lezen bij nood)
+
+## Toledo / Blackboard Ultra
+- `document.baseURI` wijst naar CloudFront: gebruik altijd **absolute** API-URL's (`https://ultra.edu.kuleuven.cloud/learn/api/public/v1/...`). Doe je dat niet, dan krijg je een S3-404 "NoSuchKey".
+- De JS-tool van Claude in Chrome wacht niet op promises. Start async werk, zet de status in `window.TC.status` en poll die.
+- API: `users/me` → `users/{id}/courses?expand=course` → `courses/{id}/contents` (+ `/children`, `/attachments/{aid}/download`). Ingebedde bestanden staan in de body als `data-bbfile` en `bbcswebdav`-links. Voor bestanden zonder naam haal je de bestandsnaam uit `response-content-disposition` in de redirect-URL.
+- 403 op `/contents` betekent een afgesloten jaar of geen toegang. 403/404 op een los bestand is meestal een afbeelding in een lespagina of een item dat nog niet is vrijgegeven.
+- Niet-cursussen die je best uitsluit: stage- en mobiliteitsruimtes (Traineeship Outside Europe, Study Mobility, Academische mobiliteit, Buiten Europa), Turnitin en testcursussen.
+
+## ISP
+- URL: `webwsp.aps.kuleuven.be` (via KU Loket). `get_page_text` geeft per vak: code, naam, fasecijfer en een semestersymbool (◖ semester 1, ◗ semester 2, ⬤ jaarvak).
+- Of een vak geselecteerd is, zie je niet in de tekst: gebruik `read_page` met `filter: interactive` en kijk naar de aangevinkte checkboxes, of gebruik het overzicht "Feitelijk opgenomen".
+- Vakken onder "niet meer aangeboden" en "overgangsmaatregelen" komen uit het oude curriculum. Gebruik ze om opvolgers te herkennen.
+
+## Op de pc (device_bash)
+- Een recursieve `find`/`du` over OneDrive op Windows is erg traag. Elke call duurt hoogstens ~3 min, dus werk met budgetten.
+- Bestanden die in OneDrive "alleen online" staan, geven `Errno 22` bij het openen. Dan moet de student de map op "Altijd behouden op dit apparaat" zetten. `device_stage_files` haalt een los bestand wel binnen.
+- Scripts op de pc zetten: schrijf ze naar `/mnt/user-data/outputs/` en zet ze met `device_commit_files` op hun plaats. Voer nooit een script uit vanuit de Downloads-map.
+- Verwijderen vraagt `device_request_delete_permission` (één keer, met precies de nodige mappen).
+
+## build_index.py
+- Werkt incrementeel (grootte en mtime), slaat de index atomair op en onthoudt welke vakken in de huidige ronde klaar zijn.
+- Slaat automatisch over: bin/obj/node_modules/.git, binaire bestanden, geïnstalleerde software (Eclipse/Talend) en mappen met meer dan 400 bestanden. Extra mappen zet je in `_llm/negeer.txt`.
+- Extraheert pdf (pdftotext), pptx, docx, xlsx, ipynb en zip (inhoudslijst), en via libreoffice ook ppt/doc/xls. Code wordt alleen geteld.
+- `vakken.json`: `{"<Fase>/<Vak>": {"code": "OBI66A", "bron": "Toledo 2026-27"}}`.
+- Samenvattingen tussen de markers blijven bewaard bij elke herbouw. Om alleen INDEX.md te verversen:
+  `python3 -c "import sys,json;sys.path.insert(0,'_llm/tools');import build_index as b;b.write_index('.',json.load(open('_llm/index.json'))['bestanden'],json.load(open('_llm/vakken.json')))"`
