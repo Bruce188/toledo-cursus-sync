@@ -38,3 +38,4 @@
 - `build_index.py` bouwt `_llm/zoek.db`: SQLite FTS5 met één rij per pagina/slide/notebook-cel, plus Toledo-pagina's (.md/.txt) en de samenvatting van elk vak. De database wordt lokaal gebouwd en atomair teruggezet, omdat SQLite niet betrouwbaar werkt op een OneDrive-map. Een update is incrementeel.
 - `zoek.py "q" [--vak] [--fase] [-n]` rangschikt met BM25 (kop van de sectie ×4, vak ×2). Syntax: `"frase"`, `OR`, `NEAR(a b, 5)`, `prefix*`.
 - Toledo-tekstpagina's (x-bb-document) bewaart de crawler als `<map>/<titel>.md`. Met `TC.downloadAll({pagesOnly:true})` haal je alleen die pagina's op.
+- Getest op 11/12/2026: inschrijven in een oude jaargang (bv. OBI64a-2526) geeft "Succes", maar er verandert niets. De cursus zelf geeft 403 en de bestaande inschrijving blijft dezelfde. Oude inhoud krijg je dus alleen via de huidige jaargang.

@@ -7,9 +7,9 @@ Nodig: Claude in Chrome (Toledo ingelogd) + desktop-app met cursusmap. Bij probl
 1. Map koppelen; 2 niveaus listen.
 2. Vraag 1× (AskUserQuestion), en leg het verschil uit:
    a) **Huidige open inschrijvingen** (wat BlackboardSync ook kan; enkel ISP-fase + index als meerwaarde)
-   b) **Alles uit je ISP-historiek** (vakken van vorige jaren): oude Toledo-jaargangen zijn afgesloten (403), dus manueel inschrijven in de huidige jaargang
+   b) **Alles uit je ISP-historiek** (vakken van vorige jaren): oude jaargangen zijn afgesloten (403, ook na herinschrijving), dus inschrijven in de huidige jaargang van hetzelfde vak
    c) **Alles nuttig uit het programma** (ISP-catalogus, incl. keuzetrajecten), zonder stage/mobiliteit/Turnitin
-   Lees het ISP (KU Loket) voor code+fase. Bij b/c: tab → icts-p-toledo-bizz-ui.cloud.icts.kuleuven.be/learningUnits/enroll?query=X, laad `scripts/toledo_enroll.min.js` (zelfde CDN-regel), `TE.survey([codes])` → `TE.summary('2627')` → `TE.enroll([codes],'2627')` (b: ook `'2526'` proberen). Bewaar `TE.dump()` in `<map>/_llm/inschrijvingen.json`.
+   Lees het ISP (KU Loket) voor code+fase. Bij b/c: tab → icts-p-toledo-bizz-ui.cloud.icts.kuleuven.be/learningUnits/enroll?query=X, laad `scripts/toledo_enroll.min.js` (zelfde CDN-regel), `TE.survey([codes])` → `TE.summary('2627')` → `TE.enroll([codes],'2627')`. Bewaar `TE.dump()` in `<map>/_llm/inschrijvingen.json`.
 3. Tab → ultra.edu.kuleuven.cloud/ultra/course. Laad crawler:
    `s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Bruce188/toledo-cursus-sync@main/scripts/toledo_crawl.min.js';document.head.append(s)`
    (faalt → plak scripts/toledo_crawl.min.js). Elke call apart, poll `TC.progress()`:
