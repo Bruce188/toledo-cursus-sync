@@ -30,3 +30,8 @@
 - Toledo-portal, tegel → ⋯ ("Informatie en instellingen"): het tabblad Informatie toont "Reden van inschrijving" (Automatische/Manuele inschrijving) en de status (Beschikbaar/Onbeschikbaar). Het tabblad Instellingen → Beheer → "Schrijf uit" werkt alleen bij een manuele inschrijving.
 - In de API (`users/{id}/courses`) zie je geen reden. Gebruik het veld `created` (de datum van de inschrijving), of vergelijk met de lijst van vóór de manuele inschrijvingen.
 - Status "Onbeschikbaar" (vaak semester 2) geeft 403. Dat vak kan pas gedownload worden als de docent het opent.
+
+## Zoeken (FTS5)
+- `build_index.py` bouwt `_llm/zoek.db`: SQLite FTS5 met één rij per pagina/slide/notebook-cel, plus Toledo-pagina's (.md/.txt) en de samenvatting van elk vak. De database wordt lokaal gebouwd en atomair teruggezet, omdat SQLite niet betrouwbaar werkt op een OneDrive-map. Een update is incrementeel.
+- `zoek.py "q" [--vak] [--fase] [-n]` rangschikt met BM25 (kop van de sectie ×4, vak ×2). Syntax: `"frase"`, `OR`, `NEAR(a b, 5)`, `prefix*`.
+- Toledo-tekstpagina's (x-bb-document) bewaart de crawler als `<map>/<titel>.md`. Met `TC.downloadAll({pagesOnly:true})` haal je alleen die pagina's op.

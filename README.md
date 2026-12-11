@@ -5,7 +5,7 @@ Een Claude-skill voor studenten van KU Leuven / Odisee. De skill doet drie dinge
 1. **Downloaden**: al het cursusmateriaal uit Toledo (Blackboard Ultra), één zip per vak.
 2. **Ordenen**: alles uitpakken in `<n>e Fase/<Vak>/` volgens je ISP, samengevoegd met wat je al
    had. Bestanden die er al zijn worden overgeslagen, en er wordt niets overschreven.
-3. **Indexeren**: een gelaagde index maken, zodat een LLM-agent in latere sessies snel vindt wat hij
+3. **Indexeren** (plus de Toledo-tekstpagina's als .md en een FTS5-zoekindex): een gelaagde index maken, zodat een LLM-agent in latere sessies snel vindt wat hij
    zoekt zonder je hele map te lezen:
    - `INDEX.md`: alle vakken met een omschrijving van één regel
    - `<Fase>/<Vak>/README.md`: samenvatting, hoofdstukken en per bestand de titel en kopjes
@@ -53,4 +53,5 @@ al hebt en bouwt een index voor LLM-agents.
 - `scripts/toledo_crawl.js` / `.min.js`: Toledo-crawler en zip-downloader (draait in het Toledo-tabblad; `.min.js` wordt geladen)
 - `references/details.md`: valkuilen en exacte commando's
 - `scripts/extract_zips.py`: uitpakken zonder dubbels
-- `scripts/build_index.py`: de gelaagde index (incrementeel, verdraagt een onderbroken run)
+- `scripts/build_index.py`: de gelaagde index + FTS5-zoekindex `_llm/zoek.db` (incrementeel, verdraagt een onderbroken run)
+- `scripts/zoek.py`: snel zoeken (BM25) → bestand + pagina/slide + fragment

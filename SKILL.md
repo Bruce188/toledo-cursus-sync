@@ -18,8 +18,8 @@ Nodig: Claude in Chrome (Toledo ingelogd) + desktop-app met cursusmap. Bij probl
 5. Downloads koppelen; `python3 -I extract_zips.py <Downloads> <map>`.
 6. Zelfde vak/opvolger: vraag, dan `mv` (oud → submap "(oud curriculum)").
 7. Opruimen enkel na delete-toestemming. Bij b/c: manuele inschrijvingen (Reden: "Manuele inschrijving") weer uitschrijven via tegel → ⋯ → Instellingen → "Schrijf uit", **na bevestiging**. Automatische kunnen niet. Semester-2-vakken zijn "Onbeschikbaar" tot de docent ze opent: stel voor om die ingeschreven te laten en in februari opnieuw te draaien (scheduled task).
-8. build_index.py + vakken.json → <map>/_llm/tools; herhaal `timeout -s KILL 160 python3 -I _llm/tools/build_index.py . --budget 100` tot KLAAR.
+8. build_index.py + zoek.py + extract_zips.py → <map>/_llm/tools, vakken.json → _llm; herhaal `timeout -s KILL 160 python3 -I _llm/tools/build_index.py . --budget 100` tot KLAAR.
 9. Per vak 3-5 zinnen tussen `<!-- samenvatting:start/end -->` (1e zin → INDEX.md), uit README-kopjes; in 1 batch; daarna write_index.
 10. Rapport: nieuw per fase, afgesloten, samengevoegd.
 
-Gebruik: INDEX.md → vak/README.md → grep _llm/tekst → enkel die pagina.
+Gebruik: `python3 _llm/tools/zoek.py "term" [--vak X]` (FTS5) of INDEX.md → vak/README.md → enkel die pagina/slide lezen.

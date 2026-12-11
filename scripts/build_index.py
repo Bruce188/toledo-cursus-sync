@@ -14,7 +14,7 @@ Bij --budget stopt het netjes na X seconden; gewoon opnieuw starten tot "KLAAR".
 Samenvattingen die een agent tussen <!-- samenvatting:start --> en <!-- samenvatting:end -->
 in een README.md zet, blijven behouden bij herbouwen.
 """
-import os, sys, json, time, re, zipfile, subprocess, argparse, datetime
+import os, sys, json, time, re, zipfile, subprocess, argparse, datetime, sqlite3, shutil, tempfile
 
 SKIP_DIRS = {'bin', 'obj', '.vs', '.git', 'node_modules', '__pycache__', '.idea', '.vscode',
              '_llm', '.ipynb_checkpoints', 'venv', '.venv', 'target', 'dist', 'build', '.gradle'}
@@ -276,6 +276,7 @@ def main():
     vakken_p = os.path.join(llm, 'vakken.json')
     vakken = json.load(open(vakken_p, encoding='utf-8')) if os.path.exists(vakken_p) else {}
     alive, stopped, last_save = set(), False, time.time()
+    changed = set(idx.get('fts_todo', []))
     todo = [c for c in courses(root) if not a.only or f'{c[0]}/{c[1]}' == a.only]
     klaar = set(idx.get('ronde_klaar', [])) if not a.only else set()
     for fase, vak in todo:
@@ -316,12 +317,14 @@ def main():
                 tp = os.path.join(root, tekst_rel); os.makedirs(os.path.dirname(tp), exist_ok=True)
                 with open(tp, 'w', encoding='utf-8') as f:
                     f.write(f'# {os.path.basename(p)}\nBron: ../../{"../" * rel.count("/")}{rel}\n\n{txt}\n')
+            changed.add(rel)
             files[rel] = {'fase': fase, 'vak': vak, 'type': ext.lstrip('.'), 'soort': kind(ext),
                           'grootte': st.st_size, 'mtime': int(st.st_mtime), 'tekst': tekst_rel, **meta}
         if stopped:
             break
         # verdwenen/genegeerde bestanden van dit vak opruimen
         for rel in [r for r, m in files.items() if m.get('fase') == fase and m.get('vak') == vak and r not in alive]:
+            changed.add(rel)
             tp = files[rel].get('tekst')
             if tp and os.path.exists(os.path.join(root, tp)):
                 os.remove(os.path.join(root, tp))
@@ -329,7 +332,7 @@ def main():
         if not a.only:
             klaar.add(f'{fase}/{vak}'); idx['ronde_klaar'] = sorted(klaar)
             save_json(idx, idx_p); last_save = time.time()
-        if a.budget and time.time() - t0 > a.budget:
+        if a.budget and time.time() - t0 > a.budget and (fase, vak) != todo[-1]:
             stopped = True; break
     if not stopped and not a.only:
         idx.pop('ronde_klaar', None)
@@ -339,6 +342,7 @@ def main():
                 os.remove(os.path.join(root, tp))
             del files[rel]
     idx['gegenereerd'] = datetime.datetime.now().isoformat(timespec='seconds')
+    idx['fts_todo'] = sorted(changed)
     save_json(idx, idx_p)
     if stopped:
         n_done = len(alive); print(f'BUDGET OP na {n_done} gescande bestanden; start opnieuw om verder te gaan'); return
@@ -346,7 +350,73 @@ def main():
         write_readme(root, fase, vak, files, vakken.get(f'{fase}/{vak}', {}))
     if not a.only:
         write_index(root, files, vakken)
+        n = build_fts(root, files, changed)
+        idx.pop('fts_todo', None); save_json(idx, idx_p)
+        print('FTS5:', n, 'secties bijgewerkt in _llm/zoek.db')
     print('KLAAR', len(files), 'bestanden geïndexeerd')
+
+
+FTS_TEXT_EXT = {'md', 'txt'}   # korte tekstbestanden (o.a. Toledo-pagina's) rechtstreeks opnemen
+
+
+def sections(txt):
+    """Splits een tekst-extract op '## Pagina N' / '## Slide N' / '## Cel N'; anders per kop of in blokken."""
+    parts = re.split(r'\n(?=##? )', txt)
+    out = []
+    for part in parts:
+        head, _, body = part.partition('\n')
+        head = head.lstrip('# ').strip()
+        body = body.strip()
+        if body:
+            out.append((head[:120], body[:20000]))
+    return out or [('', txt[:20000])]
+
+
+def build_fts(root, files, changed):
+    """SQLite FTS5-index (_llm/zoek.db): 1 rij per pagina/slide/sectie + samenvattingen per vak.
+    Wordt lokaal opgebouwd en atomair teruggezet (SQLite op een gedeelde/OneDrive-map is onbetrouwbaar)."""
+    dst = os.path.join(root, '_llm', 'zoek.db')
+    local = os.path.join(tempfile.gettempdir(), 'toledo_zoek.db')
+    full = not os.path.exists(dst)
+    if full:
+        if os.path.exists(local): os.remove(local)
+    else:
+        shutil.copyfile(dst, local)
+    con = sqlite3.connect(local)
+    con.execute("CREATE VIRTUAL TABLE IF NOT EXISTS docs USING fts5(pad UNINDEXED, fase UNINDEXED, vak, sectie, tekst, "
+                "tokenize='unicode61 remove_diacritics 2')")
+    todo = set(files) if full else set(changed)
+    n = 0
+    for rel in todo:
+        con.execute('DELETE FROM docs WHERE pad = ?', (rel,))
+        m = files.get(rel)
+        if not m:
+            continue
+        txt = ''
+        try:
+            if m.get('tekst'):
+                txt = open(os.path.join(root, m['tekst']), encoding='utf-8', errors='replace').read()
+                txt = txt.split('\n', 2)[2] if txt.count('\n') >= 2 else txt   # titel+bronregel weg
+            elif m['type'] in FTS_TEXT_EXT and m['grootte'] < 300_000:
+                txt = open(os.path.join(root, rel), encoding='utf-8', errors='replace').read()
+        except OSError:
+            continue
+        if not txt.strip():
+            continue
+        for head, body in sections(txt):
+            con.execute('INSERT INTO docs VALUES (?,?,?,?,?)', (rel, m['fase'], m['vak'], head, body)); n += 1
+    # samenvattingen per vak (altijd vernieuwen)
+    con.execute("DELETE FROM docs WHERE sectie = 'Samenvatting vak'")
+    for fase, vak in courses(root):
+        sm = keep_summary(os.path.join(root, fase, vak, README))
+        if sm and not sm.startswith('_Nog geen'):
+            con.execute('INSERT INTO docs VALUES (?,?,?,?,?)', (f'{fase}/{vak}/{README}', fase, vak, 'Samenvatting vak', sm))
+    con.commit()
+    if full or n:
+        con.execute("INSERT INTO docs(docs) VALUES('optimize')"); con.commit()
+    con.close()
+    shutil.copyfile(local, dst + '.tmp'); os.replace(dst + '.tmp', dst)
+    return n
 
 
 def keep_summary(path):
@@ -443,6 +513,8 @@ def write_index(root, files, vakken):
          '- **Niveau 1:** `<Fase>/<Vak>/README.md` — samenvatting, mappen/hoofdstukken, per bestand titel + kopjes.',
          '- **Niveau 2:** `_llm/tekst/<pad>.md` — volledige tekst per document met `## Pagina N`/`## Slide N`. '
          'Zoek met grep en lees alleen de relevante sectie.',
+         '- **Snel zoeken (FTS5):** `python3 _llm/tools/zoek.py "term" [--vak X] [-n 10]` → pad + pagina/slide + fragment, gerangschikt (BM25). '
+         'Ondersteunt "exacte frase", OR, NEAR(a b), prefix*.',
          '- **Machineleesbaar:** `_llm/index.json` (alle bestanden + metadata), `_llm/vakken.json` (codes, bron).', '']
     for fase in sorted({m['fase'] for m in files.values()} | {c[0] for c in courses(root)}):
         L += [f'## {fase}', '', '| Vak | Code | Bestanden | Waarover |', '|---|---|---|---|']
