@@ -33,6 +33,15 @@
 
   TC.select = (exclude) => { const re = exclude ? new RegExp(exclude) : null; TC.sel = TC.courses.filter(c => !re || !re.test(c.code + ' ' + c.name)); return TC.sel.length; };
 
+  // Alleen vakken uit het ISP (codes zoals 'OBI66A'); optioneel enkel het laatste academiejaar.
+  TC.selectCodes = (codes, latestOnly = true) => {
+    const want = new Set(codes.map(c => c.toUpperCase()));
+    let sel = TC.courses.filter(c => want.has(c.short.toUpperCase()));
+    if (latestOnly) { const yr = c => c.code.slice(-4); const best = {}; sel.forEach(c => { const k = c.short.toUpperCase(); if (!best[k] || yr(c) > yr(best[k])) best[k] = c; }); sel = Object.values(best); }
+    TC.sel = sel; const found = new Set(sel.map(c => c.short.toUpperCase()));
+    return sel.length + ' geselecteerd; geen Toledo-cursus voor: ' + [...want].filter(c => !found.has(c)).join(',');
+  };
+
   TC.crawl = () => { TC.status = 'crawl...'; TC.files = []; TC.errs = []; (async () => {
     for (const c of TC.sel) {
       TC.status = 'crawl ' + c.short;
