@@ -41,4 +41,4 @@ Geldt voor heel de Associatie KU Leuven: Toledo, KU Loket/ISP en de inschrijfpag
 - `zoek.py "q" [--vak] [--fase] [-n]` rangschikt met BM25 (kop van de sectie ×4, vak ×2). Syntax: `"frase"`, `OR`, `NEAR(a b, 5)`, `prefix*`.
 - Toledo-tekstpagina's (x-bb-document) bewaart de crawler als `<map>/<titel>.md`. Met `TC.downloadAll({pagesOnly:true})` haal je alleen die pagina's op.
 - Getest op 11/12/2026: inschrijven in een oude jaargang (bv. OBI64a-2526) geeft "Succes", maar er verandert niets. De cursus zelf geeft 403 en de bestaande inschrijving blijft dezelfde. Oude inhoud krijg je dus alleen via de huidige jaargang.
-- De CDN-lader gebruikt een vaste tag (`@vX.Y.Z`). `@main` wordt door jsDelivr tot 12 uur gecachet, waardoor je een oude versie kunt krijgen. Na een wijziging aan de scripts: nieuwe tag maken en die in SKILL.md zetten.
+- De CDN-lader gebruikt een vaste commit (`@<hash>`). `@main` wordt door jsDelivr tot 12 uur gecachet, waardoor je een oude versie kunt krijgen. Na een wijziging aan de scripts: de nieuwe commit-hash in SKILL.md zetten.
