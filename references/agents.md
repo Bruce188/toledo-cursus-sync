@@ -25,6 +25,9 @@ Een MCP-call heeft een time-out (bij `evaluate_script` ongeveer 60 s, en er is g
 ## Antigravity (agy)
 De browser-subagent (`/browser …`) stuurt Chrome aan via Chrome DevTools MCP en kan JS in de pagina uitvoeren. Werkt hij in een apart Chrome-profiel, log daar dan één keer in bij Toledo (met 2FA). Geef hem één taak per stap, bijvoorbeeld: "/browser Open <url>, voer deze JS uit en geef het resultaat terug: …".
 
+## Windows-terminal
+Zie je rare tekens zoals `ÔåÆ` of `ÔÜÖ` voor elke stap (bijvoorbeeld in OpenCode)? Dan staan de pictogrammen → en ⚙ in UTF-8 terwijl het venster een oude codepagina gebruikt. Het is cosmetisch. Oplossen kan met `chcp 65001` of met Windows Terminal en PowerShell 7.
+
 ## Python lokaal (alle agents)
 - `pip install python-pptx python-docx openpyxl`, plus `pdftotext` (poppler; Windows: `winget install oschwartz10612.Poppler` of scoop). LibreOffice is optioneel (voor .ppt/.doc).
 - Lokaal is er geen tijdslimiet per opdracht: `python3 _llm/tools/build_index.py <map>` mag zonder `--budget` in één keer lopen.
