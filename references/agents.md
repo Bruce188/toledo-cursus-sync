@@ -12,6 +12,7 @@ Kies één browser-MCP en voeg die toe aan de MCP-config van je agent:
 1. Open in Chrome `chrome://inspect/#remote-debugging` en zet remote debugging aan.
 2. MCP: `npx chrome-devtools-mcp@latest --autoConnect`
 3. Bij de eerste verbinding vraagt Chrome toestemming: klik op Toestaan.
+   **Edge, Brave of een ander profiel**: zet het aan via `edge://inspect/#remote-debugging` en voeg `--userDataDir "<profielmap>"` toe, bv. `C:\Users\<jij>\AppData\Local\Microsoft\Edge\User Data`.
 4. JS uitvoeren met `evaluate_script`, met de code als functie: `async () => { …; return TC.progress(); }`
 
 **Playwright MCP + extensie**:
@@ -19,7 +20,7 @@ Kies één browser-MCP en voeg die toe aan de MCP-config van je agent:
 2. MCP: `npx @playwright/mcp@latest --extension`, en kies het Toledo-tabblad.
 3. JS uitvoeren met `browser_evaluate` (`() => …`).
 
-Evaluate wacht op promises. Je kunt dus ook in één keer wachten: `async () => { TC.crawl(); while(!TC.status.startsWith('CRAWLDONE')) await new Promise(r=>setTimeout(r,1000)); return TC.report(); }`
+Evaluate wacht op promises, maar een MCP-call heeft een time-out (bij `evaluate_script` ongeveer 60 s, zonder `timeout`-parameter). Wacht daarom per call hoogstens ~45 s en poll daarna opnieuw. `TC.status` is een eigenschap, `TC.progress()` een functie. Je kunt dus ook in één keer wachten: `async () => { TC.crawl(); while(!TC.status.startsWith('CRAWLDONE')) await new Promise(r=>setTimeout(r,1000)); return TC.report(); }`
 
 ## Antigravity (agy)
 De browser-subagent (`/browser …`) stuurt Chrome aan via Chrome DevTools MCP en kan JS in de pagina uitvoeren. Werkt hij in een apart Chrome-profiel, log daar dan één keer in bij Toledo (met 2FA). Geef hem één taak per stap, bijvoorbeeld: "/browser Open <url>, voer deze JS uit en geef het resultaat terug: …".
@@ -30,4 +31,5 @@ De browser-subagent (`/browser …`) stuurt Chrome aan via Chrome DevTools MCP e
 - Een OneDrive-map moet op "Altijd behouden op dit apparaat" staan, anders zijn de bestanden niet leesbaar.
 
 ## Getest (12/12/2026)
+- **OpenCode 1.19.6 + Chrome DevTools MCP (`--autoConnect --userDataDir <Edge-profiel>`) + Microsoft Edge**, model qwen4-coder-agent: de skill wordt geladen en de crawl over 2 echte Toledo-vakken geeft hetzelfde resultaat als Claude in Chrome (126 + 1 bestanden, 0 fouten).
 De scripts zijn getest onder CDP-besturing (Playwright/Chrome, dezelfde techniek als Chrome DevTools MCP en Playwright MCP), tegen een nagebootste Toledo met een UCLL-cursus. Alles werkte: laden via de script-tag, crawlen (bijlagen, ingebedde bestanden, tekstpagina's), de zip-download, en in- en uitschrijven met controle. Zelf getest met Codex/OpenCode/agy is het nog niet. Zie `tests/test_portability.py`.
