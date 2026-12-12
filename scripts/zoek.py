@@ -11,6 +11,11 @@ Open daarna enkel die sectie: grep -n "## Slide 12" in de tekst-extract (_llm/te
 """
 import argparse, os, sqlite3, sys, re
 
+# Uitvoer altijd UTF-8 (Windows gebruikt anders cp1252 bij omleiding naar bestand/agent)
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 ap = argparse.ArgumentParser()
 ap.add_argument('query')
 ap.add_argument('--vak', help='filter: deel van de vaknaam')

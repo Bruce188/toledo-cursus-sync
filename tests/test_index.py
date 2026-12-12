@@ -8,7 +8,7 @@ def check(c, m):
     print(('OK   ' if c else 'FOUT ') + m); ok &= bool(c)
 
 def run(*a):
-    r = subprocess.run([sys.executable, '-I', *a], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, '-I', *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.returncode, r.stdout + r.stderr
 
 root = tempfile.mkdtemp()

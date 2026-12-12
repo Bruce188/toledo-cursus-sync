@@ -14,6 +14,11 @@ Pakt TOLEDO__*.zip uit de Downloads-map uit in de cursusmap, zonder dubbels.
 """
 import zipfile, os, sys, json
 
+# Uitvoer altijd UTF-8 (Windows gebruikt anders cp1252 bij omleiding naar bestand/agent)
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 dl, root = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 done_f = os.path.join(dl, '.toledo_extract_done.json')
 done = json.load(open(done_f)) if os.path.exists(done_f) else {}

@@ -15,15 +15,15 @@ jobs:
     name: Tests (Ubuntu)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0          # check_pin.py leest de gepinde commit
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Afhankelijkheden
         run: |
           sudo apt-get update && sudo apt-get install -y poppler-utils
@@ -44,28 +44,26 @@ jobs:
     name: Indexeerder (Windows)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install python-pptx python-docx openpyxl
-      - run: python tests/test_index.py
-        env:
-          PYTHONUTF8: '1'
+      - run: python tests/test_index.py   # zonder PYTHONUTF8: test het echte Windows-gedrag
 
   package:
     name: Skill-pakket bouwen (CD)
     needs: [test, test-windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Bouw toledo-cursus-sync.skill
         run: |
           mkdir -p dist/toledo-cursus-sync
           cp -r SKILL.md README.md references scripts dist/toledo-cursus-sync/
           cd dist && zip -rq toledo-cursus-sync.skill toledo-cursus-sync -x '*/__pycache__/*'
           unzip -l toledo-cursus-sync.skill
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: toledo-cursus-sync.skill
           path: dist/toledo-cursus-sync.skill

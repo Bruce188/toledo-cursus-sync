@@ -16,6 +16,11 @@ in een README.md zet, blijven behouden bij herbouwen.
 """
 import os, sys, json, time, re, zipfile, subprocess, argparse, datetime, sqlite3, shutil, tempfile
 
+# Uitvoer altijd UTF-8 (Windows gebruikt anders cp1252 bij omleiding naar bestand/agent)
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 SKIP_DIRS = {'bin', 'obj', '.vs', '.git', 'node_modules', '__pycache__', '.idea', '.vscode',
              '_llm', '.ipynb_checkpoints', 'venv', '.venv', 'target', 'dist', 'build', '.gradle'}
 SKIP_DIRS |= {'packages', 'vendor', 'site-packages', '.m2', 'jre', 'jdk', 'lib', 'libs',
