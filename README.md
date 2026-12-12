@@ -12,13 +12,13 @@ Een Claude-skill voor studenten van de **Associatie KU Leuven**: iedereen die To
    - `_llm/tekst/…md`: de volledige tekst per document, met markers per pagina en per slide
 
 ## Wat je nodig hebt
-- Claude (claude.ai of de desktop-app) met de **Claude in Chrome**-extensie
-- De **Claude desktop-app** op je pc, met je cursusmap gekoppeld aan de chat
-- Je bent ingelogd op Toledo
+- Een agent die SKILL.md leest: **Claude**, **Codex**, **OpenCode**, **Antigravity**, Cursor, Gemini CLI …
+- Een koppeling met je **eigen, ingelogde Chrome**: Claude in Chrome, Chrome DevTools MCP (`--autoConnect`) of Playwright MCP (`--extension`). De agent logt nooit zelf in; 2FA doe je zoals altijd zelf in Chrome. Zie `references/agents.md`.
+- Python 3.9+ voor uitpakken, indexeren en zoeken.
 
 ## Installeren
-Voeg `toledo-cursus-sync.skill` toe als skill in Claude (als je organisatie dat toelaat), of kopieer
-deze map naar je skills.
+- Claude: voeg `toledo-cursus-sync.skill` toe als skill (als je organisatie dat toelaat).
+- Andere agents: `npx skills add Bruce188/toledo-cursus-sync` (kies je agent met `-a`), of kopieer deze map naar de skills-map van je agent (Codex/OpenCode: `.agents/skills/`, Antigravity: `~/.gemini/antigravity/skills/`).
 
 ## Gebruik
 Open Toledo in Chrome, open het Claude-zijpaneel en vraag bijvoorbeeld:
