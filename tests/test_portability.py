@@ -54,7 +54,7 @@ def check(cond, msg):
     print(('OK   ' if cond else 'FOUT ') + msg); ok &= bool(cond)
 
 with sync_playwright() as p:
-    br = p.chromium.launch(channel='chrome', headless=True)
+    br = p.chromium.launch(headless=True)
     ctx = br.new_context(accept_downloads=True)
     ctx.route('https://cdn.jsdelivr.net/**', cdn)
     ctx.route(B + '/**', ultra)

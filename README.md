@@ -52,6 +52,8 @@ al hebt en bouwt een index voor LLM-agents.
 - `SKILL.md`: de werkwijze voor Claude
 - `scripts/toledo_crawl.js` / `.min.js`: Toledo-crawler en zip-downloader (draait in het Toledo-tabblad; `.min.js` wordt geladen)
 - `references/details.md`: valkuilen en exacte commando's
+- `references/agents.md`: setup per agent (Claude, Codex, OpenCode, Antigravity)
+- `tests/test_portability.py`: test van de scripts onder CDP (zoals de browser-MCP's), tegen een nagebootste Toledo
 - `scripts/extract_zips.py`: uitpakken zonder dubbels
 - `scripts/build_index.py`: de gelaagde index + FTS5-zoekindex `_llm/zoek.db` (incrementeel, verdraagt een onderbroken run)
 - `scripts/zoek.py`: snel zoeken (BM25) → bestand + pagina/slide + fragment

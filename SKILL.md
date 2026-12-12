@@ -21,7 +21,7 @@ Bij problemen: references/details.md.
 5. Downloads koppelen; `python3 -I extract_zips.py <Downloads> <map>`.
 6. Zelfde vak/opvolger: vraag, dan `mv` (oud → submap "(oud curriculum)").
 7. Opruimen (verwijderen) enkel na toestemming van de student. Bij b/c, na bevestiging: `TE.unenroll(<toegevoegd uit inschrijvingen.json>)`, nooit andere. "Onbeschikbaar"/403 (vaak semester 2): ingeschreven laten en later opnieuw draaien (scheduled task).
-8. build_index.py + zoek.py + extract_zips.py → <map>/_llm/tools, vakken.json → _llm; herhaal `timeout -s KILL 160 python3 -I _llm/tools/build_index.py . --budget 100` tot KLAAR.
+8. build_index.py + zoek.py + extract_zips.py → <map>/_llm/tools, vakken.json → _llm; `python3 -I _llm/tools/build_index.py .` tot KLAAR (bouwt ook `_llm/zoek.db`; met tijdslimiet per call: `--budget 100` en herhalen).
 9. Per vak 3-5 zinnen tussen `<!-- samenvatting:start/end -->` (1e zin → INDEX.md), uit README-kopjes; in 1 batch; daarna write_index.
 10. Rapport: nieuw per fase, afgesloten, samengevoegd.
 

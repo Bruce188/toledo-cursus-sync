@@ -1,22 +1,33 @@
-# De skill in andere agents gebruiken
+# Per agent instellen
 
-Alles wat in Toledo gebeurt, is gewone pagina-JavaScript (`toledo_crawl.min.js`, `toledo_enroll.min.js`) in een tabblad waarin de student **zelf** ingelogd is (KU Leuven-SSO met 2FA). De agent logt nooit in en typt nooit een wachtwoord of code. Hij koppelt zich aan de Chrome die al draait.
+De skill heeft twee dingen nodig: JavaScript uitvoeren in een Chrome-tabblad waar je **al ingelogd** bent bij Toledo (2FA blijft dus bij jou), en een shell voor de Python-scripts. Installatiemap van de skill: `npx skills add Bruce188/toledo-cursus-sync` (kiest zelf de juiste map per agent).
 
-| Agent | Browser-koppeling | JS uitvoeren | Eenmalige setup |
-|---|---|---|---|
-| Claude (app/desktop) | Claude in Chrome (zijpaneel) | javascript-tool | extensie installeren |
-| Codex CLI, OpenCode, Cursor, Gemini CLI … | Chrome DevTools MCP met `--autoConnect` (Chrome 144+) | `evaluate_script` | in Chrome `chrome://inspect#remote-debugging` aanzetten; MCP-config: `npx chrome-devtools-mcp@latest --autoConnect`; Chrome vraagt bij elke sessie om toestemming |
-| idem (alternatief) | Playwright MCP met `--extension` | `browser_evaluate` | extensie "Playwright MCP Bridge" in het ingelogde Chrome-profiel; MCP-config: `npx @playwright/mcp@latest --extension` |
-| Antigravity (agy) | `/browser`-subagent (gebruikt zelf Chrome DevTools MCP) | "evaluate JavaScript" | remote debugging toestaan; draait de subagent in een apart profiel, log daar dan één keer zelf in bij Toledo |
+## Claude (claude.ai / desktop, Claude in Chrome)
+Werkt zonder extra configuratie. Bestanden op je pc via de gekoppelde map (device-tools); geplande taken via scheduled tasks.
 
-Laden in de pagina (overal hetzelfde):
-```js
-async () => { await new Promise(r => { const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/gh/Bruce188/toledo-cursus-sync@main/scripts/toledo_crawl.min.js';
-  s.onload = r; document.head.append(s); }); return typeof TC; }
-```
-Daarna bijvoorbeeld `async () => { TC.listCourses(); while(!TC.status.startsWith('courses')) await new Promise(r=>setTimeout(r,500)); return TC.summary(); }`.
+## Codex CLI / OpenCode / andere agents met MCP
+Kies één browser-MCP en voeg die toe aan de MCP-config van je agent:
 
-Bestanden: de zips komen in de gewone Downloads-map van die Chrome. `extract_zips.py`, `build_index.py` en `zoek.py` draai je met de lokale shell van de agent (Python 3.9+, `pip install python-pptx python-docx openpyxl`, plus `pdftotext` uit poppler; op Windows bv. `winget install oschwartz10612.Poppler`).
+**Chrome DevTools MCP, aan je gewone Chrome** (Chrome 144+):
+1. Open in Chrome `chrome://inspect/#remote-debugging` en zet remote debugging aan.
+2. MCP: `npx chrome-devtools-mcp@latest --autoConnect`
+3. Bij de eerste verbinding vraagt Chrome toestemming: klik op Toestaan.
+4. JS uitvoeren met `evaluate_script`, met de code als functie: `async () => { …; return TC.progress(); }`
 
-Getest (`tests/test_portability.py`): beide scripts geladen en uitgevoerd via CDP/`evaluate` in Chrome, tegen een nagebootste Toledo (een UCLL-cursus): crawl, zip-download, tekstpagina's, inschrijven en uitschrijven werken allemaal.
+**Playwright MCP + extensie**:
+1. Installeer de extensie "Playwright Extension" (MCP Bridge) in Chrome.
+2. MCP: `npx @playwright/mcp@latest --extension`, en kies het Toledo-tabblad.
+3. JS uitvoeren met `browser_evaluate` (`() => …`).
+
+Evaluate wacht op promises. Je kunt dus ook in één keer wachten: `async () => { TC.crawl(); while(!TC.status.startsWith('CRAWLDONE')) await new Promise(r=>setTimeout(r,1000)); return TC.report(); }`
+
+## Antigravity (agy)
+De browser-subagent (`/browser …`) stuurt Chrome aan via Chrome DevTools MCP en kan JS in de pagina uitvoeren. Werkt hij in een apart Chrome-profiel, log daar dan één keer in bij Toledo (met 2FA). Geef hem één taak per stap, bijvoorbeeld: "/browser Open <url>, voer deze JS uit en geef het resultaat terug: …".
+
+## Python lokaal (alle agents)
+- `pip install python-pptx python-docx openpyxl`, plus `pdftotext` (poppler; Windows: `winget install oschwartz10612.Poppler` of scoop). LibreOffice is optioneel (voor .ppt/.doc).
+- Lokaal is er geen tijdslimiet per opdracht: `python3 _llm/tools/build_index.py <map>` mag zonder `--budget` in één keer lopen.
+- Een OneDrive-map moet op "Altijd behouden op dit apparaat" staan, anders zijn de bestanden niet leesbaar.
+
+## Getest (12/12/2026)
+De scripts zijn getest onder CDP-besturing (Playwright/Chrome, dezelfde techniek als Chrome DevTools MCP en Playwright MCP), tegen een nagebootste Toledo met een UCLL-cursus. Alles werkte: laden via de script-tag, crawlen (bijlagen, ingebedde bestanden, tekstpagina's), de zip-download, en in- en uitschrijven met controle. Zelf getest met Codex/OpenCode/agy is het nog niet. Zie `tests/test_portability.py`.

@@ -184,7 +184,7 @@ def ex_legacy(p):
     # .ppt/.doc/.xls via libreoffice -> pdf -> tekst (traag, enkel als beschikbaar)
     tmp = os.path.join(os.path.expanduser('~'), '.idx_tmp'); os.makedirs(tmp, exist_ok=True)
     try:
-        subprocess.run(['libreoffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, p],
+        subprocess.run([shutil.which('libreoffice') or shutil.which('soffice') or 'soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, p],
                        capture_output=True, timeout=150)
         pdf = os.path.join(tmp, os.path.splitext(os.path.basename(p))[0] + '.pdf')
         if os.path.exists(pdf):
