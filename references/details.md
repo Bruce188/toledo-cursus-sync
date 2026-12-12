@@ -1,5 +1,7 @@
 # Details en valkuilen (enkel lezen bij nood)
 
+Geldt voor heel de Associatie KU Leuven: Toledo, KU Loket/ISP en de inschrijfpagina worden gedeeld. Cursus-ID's hebben de vorm `ULTRA-<B|C>-<INSTELLING>-<code>-<jaar>` (bv. ODISEE, UCLL); de scripts herkennen elke instelling.
+
 ## Toledo / Blackboard Ultra
 - `document.baseURI` wijst naar CloudFront: gebruik altijd **absolute** API-URL's (`https://ultra.edu.kuleuven.cloud/learn/api/public/v1/...`). Doe je dat niet, dan krijg je een S3-404 "NoSuchKey".
 - De JS-tool van Claude in Chrome wacht niet op promises. Start async werk, zet de status in `window.TC.status` en poll die.

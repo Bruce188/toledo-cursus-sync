@@ -1,6 +1,6 @@
 ---
 name: toledo-cursus-sync
-description: Toledo-cursusmateriaal (KU Leuven/Odisee) downloaden per fase/vak volgens ISP, ontdubbelen, en een gelaagde LLM-index bouwen of bijwerken.
+description: Toledo-cursusmateriaal (Associatie KU Leuven: KU Leuven, Odisee, UCLL, Thomas More, VIVES, LUCA) downloaden per fase/vak volgens ISP, ontdubbelen, en een gelaagde LLM-index bouwen of bijwerken.
 ---
 Nodig: Claude in Chrome (Toledo ingelogd) + desktop-app met cursusmap. Bij problemen: references/details.md.
 

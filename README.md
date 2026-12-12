@@ -1,6 +1,6 @@
 # toledo-cursus-sync
 
-Een Claude-skill voor studenten van KU Leuven / Odisee. De skill doet drie dingen:
+Een Claude-skill voor studenten van de **Associatie KU Leuven**: iedereen die Toledo gebruikt (KU Leuven, Odisee, UCLL, Thomas More, VIVES, LUCA). De skill doet drie dingen:
 
 1. **Downloaden**: al het cursusmateriaal uit Toledo (Blackboard Ultra), één zip per vak.
 2. **Ordenen**: alles uitpakken in `<n>e Fase/<Vak>/` volgens je ISP, samengevoegd met wat je al
@@ -45,7 +45,7 @@ iets misloopt.
 ## Verwante projecten
 Algemene Blackboard-downloaders bestaan al, bijvoorbeeld [BlackboardSync](https://github.com/sanjacob/BlackboardSync)
 (periodieke download) en [blackboard-mcp](https://github.com/Mattlo0546/blackboard-mcp) (MCP-server voor Ultra).
-Deze skill is specifiek voor Toledo: hij gebruikt de fases uit je ISP, voegt samen met de mappen die je
+Deze skill is specifiek voor Toledo (Associatie KU Leuven): hij gebruikt de fases uit je ISP, voegt samen met de mappen die je
 al hebt en bouwt een index voor LLM-agents.
 
 ## Bestanden
