@@ -1,0 +1,77 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nodig om bij een tag een Release te maken
+
+jobs:
+  test:
+    name: Tests (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # check_pin.py leest de gepinde commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Afhankelijkheden
+        run: |
+          sudo apt-get update && sudo apt-get install -y poppler-utils
+          pip install playwright python-pptx python-docx openpyxl
+          python -m playwright install --with-deps chromium
+      - name: Syntax
+        run: |
+          for f in scripts/*.js; do node --check "$f"; done
+          python -m py_compile scripts/*.py tests/*.py
+      - name: Indexeerder + FTS5-zoekindex
+        run: python tests/test_index.py
+      - name: Portabiliteit onder CDP (zoals Chrome DevTools MCP / Playwright MCP)
+        run: python tests/test_portability.py
+      - name: Minified scripts en gepinde CDN-commit in sync
+        run: python tests/check_pin.py
+
+  test-windows:
+    name: Indexeerder (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install python-pptx python-docx openpyxl
+      - run: python tests/test_index.py
+        env:
+          PYTHONUTF8: '1'
+
+  package:
+    name: Skill-pakket bouwen (CD)
+    needs: [test, test-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bouw toledo-cursus-sync.skill
+        run: |
+          mkdir -p dist/toledo-cursus-sync
+          cp -r SKILL.md README.md references scripts dist/toledo-cursus-sync/
+          cd dist && zip -rq toledo-cursus-sync.skill toledo-cursus-sync -x '*/__pycache__/*'
+          unzip -l toledo-cursus-sync.skill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toledo-cursus-sync.skill
+          path: dist/toledo-cursus-sync.skill
+      - name: Release bij versietag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/toledo-cursus-sync.skill
+          generate_release_notes: true
