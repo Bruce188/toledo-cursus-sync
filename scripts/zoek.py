@@ -29,9 +29,13 @@ if not os.path.exists(db):
     sys.exit('Geen _llm/zoek.db: draai eerst build_index.py tot KLAAR.')
 
 # gewone woorden zonder operatoren: laat ze werken (koppeltekens/punten breken FTS5-syntax)
-q = a.query
-if not re.search(r'"|\bOR\b|\bAND\b|\bNOT\b|NEAR\(|\*', q):
-    q = ' '.join('"' + w.replace('"', '') + '"' for w in q.split())
+# Losse woorden met leestekens (AI-schaal, node.js) quoten, ook naast OR/AND/NOT/NEAR/prefix*;
+# frasen tussen "..." en operatoren blijven ongemoeid.
+def _tok(t):
+    if t in ('OR', 'AND', 'NOT') or t.startswith('"') or t.startswith('NEAR(') or re.fullmatch(r'\w+\*?', t):
+        return t
+    return '"' + t.replace('"', '') + '"'
+q = ' '.join(_tok(t) for t in re.findall(r'"[^"]*"|NEAR\([^)]*\)|\S+', a.query))
 
 sql = ("SELECT pad, sectie, vak, snippet(docs, 4, '[', ']', ' … ', 14) FROM docs WHERE docs MATCH ?")
 args = [q]

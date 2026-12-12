@@ -40,7 +40,7 @@ try:
     check(os.path.exists(os.path.join(root, '_llm', 'zoek.db')), 'FTS5-zoekindex aangemaakt')
 
     for q, verwacht in (('docker compose', 'les.pptx#Slide 1'), ('subnet*', 'Slide 2'), ('verwerkingsverantwoordelijke', 'opdracht.docx'),
-                        ('"transfer learning"', 'nb.ipynb'), ('vrijdag', 'pagina.md')):
+                        ('"transfer learning"', 'nb.ipynb'), ('vrijdag', 'pagina.md'), ('Toledo-cursus OR vrijdag', 'pagina.md')):
         rc, out = run(os.path.join(llm, 'zoek.py'), q)
         check(rc == 0 and verwacht in out, f'zoek {q!r} → {verwacht}')
 
