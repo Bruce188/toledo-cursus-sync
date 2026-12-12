@@ -1,4 +1,9 @@
 """Test build_index.py + zoek.py op een kleine synthetische cursusmap (pptx, docx, md, notebook, budget/hervatten)."""
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import json, os, subprocess, sys, tempfile, shutil
 
 S = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts')

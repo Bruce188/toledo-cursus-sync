@@ -1,5 +1,10 @@
 """Test: werken toledo_crawl.min.js en toledo_enroll.min.js onder een CDP-driver (zoals Chrome DevTools MCP /
 Playwright MCP gebruiken) in plaats van Claude in Chrome? Toledo wordt nagebootst met route-interceptie."""
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import json, zipfile, io, sys, re
 from playwright.sync_api import sync_playwright
 

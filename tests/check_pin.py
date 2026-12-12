@@ -1,5 +1,10 @@
 """Controle dat (1) de .min.js overeenkomen met de bron (terser) en (2) de commit waarop SKILL.md de CDN-lader
 vastpint exact dezelfde .min.js bevat. Anders krijgen agents via jsDelivr verouderde code."""
+import sys as _sys
+for _s in (_sys.stdout, _sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import re, subprocess, sys, os
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 os.chdir(root)
