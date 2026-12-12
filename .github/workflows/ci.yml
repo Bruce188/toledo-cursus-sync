@@ -63,7 +63,7 @@ jobs:
           cp -r SKILL.md README.md references scripts dist/toledo-cursus-sync/
           cd dist && zip -rq toledo-cursus-sync.skill toledo-cursus-sync -x '*/__pycache__/*'
           unzip -l toledo-cursus-sync.skill
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: toledo-cursus-sync.skill
           path: dist/toledo-cursus-sync.skill
