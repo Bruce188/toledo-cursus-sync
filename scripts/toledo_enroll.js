@@ -50,5 +50,12 @@
   });
 
   TE.dump = () => JSON.stringify({ datum: new Date().toISOString().slice(0, 10), toegevoegd: TE.added, verwijderd: TE.removed, log: TE.log });
+  // Robuust voor elke agent: TE.wait('KLAAR') wacht max 40 s (onder MCP-time-outs) en geeft de status terug;
+  // herhaal de call zolang het resultaat met 'NOG BEZIG' begint.
+  TE.wait = async (doel, maxMs = 40000) => {
+    const t0 = Date.now(), want = [].concat(doel);
+    while (Date.now() - t0 < maxMs) { const st = String(TE.status); if (want.some(w => st.startsWith(w)) || /^err/.test(st)) return st; await new Promise(r => setTimeout(r, 500)); }
+    return 'NOG BEZIG: ' + TE.status + ' (roep wait opnieuw aan)';
+  };
   return 'TE klaar';
 })();

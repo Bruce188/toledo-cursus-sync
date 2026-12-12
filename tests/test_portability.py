@@ -70,7 +70,8 @@ with sync_playwright() as p:
     page.evaluate('() => TC.listCourses()'); page.wait_for_function("() => TC.status.startsWith('courses')")
     check(page.evaluate('() => TC.courses[0].short') == 'ABC12a', 'cursuscode van andere instelling (UCLL) herkend')
     check('1 geselecteerd' in page.evaluate("() => TC.selectCodes(['ABC12A'])"), 'selectCodes')
-    page.evaluate('() => TC.crawl()'); page.wait_for_function("() => TC.status.startsWith('CRAWLDONE')")
+    page.evaluate('() => TC.crawl()')
+    check(page.evaluate("async () => await TC.wait('CRAWLDONE')").startswith('CRAWLDONE'), 'TC.wait wacht zelf tot CRAWLDONE')
     rep = page.evaluate('() => TC.report()'); print('     ', rep.replace('\n', ' | '))
     check('"ABC12a":2' in rep and "PAGINA'S: {\"ABC12a\":1}" in rep, 'crawl vindt bijlage + ingebed bestand + tekstpagina')
     page.evaluate("() => TC.setMap({ABC12a:['1e Fase','Testvak']})")
@@ -90,10 +91,13 @@ with sync_playwright() as p:
     page.evaluate("""() => new Promise(r => { const s=document.createElement('script');
         s.src='https://cdn.jsdelivr.net/gh/Bruce188/toledo-cursus-sync@main/scripts/toledo_enroll.min.js';
         s.onload=()=>r(); document.head.append(s); })""")
-    page.evaluate("() => TE.enroll(['ABC12A'],'2627')"); page.wait_for_function("() => TE.status==='KLAAR'")
+    page.evaluate("() => TE.enroll(['ABC12A'],'2627')")
+    check(page.evaluate("async () => await TE.wait('KLAAR')") == 'KLAAR', 'TE.wait')
     check(page.evaluate('() => TE.added') == [CID], 'inschrijven + controle')
-    page.evaluate("() => TE.unenroll(TE.added)"); page.wait_for_function("() => TE.status==='KLAAR'")
+    page.evaluate("() => TE.unenroll(TE.added)"); page.evaluate("async () => await TE.wait('KLAAR')")
     check(page.evaluate('() => TE.removed') == [CID], 'uitschrijven + controle')
+    page.evaluate("() => { TE.status = 'bezig'; }")
+    check(page.evaluate("async () => await TE.wait('KLAAR', 1500)").startswith('NOG BEZIG'), 'wait stopt op tijd (onder MCP-time-out)')
     br.close()
 
 print('\nALLES OK' if ok else '\nER ZIJN FOUTEN'); sys.exit(0 if ok else 1)

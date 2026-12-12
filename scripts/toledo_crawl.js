@@ -161,5 +161,12 @@
   })(); return 'gestart'; };
 
   TC.progress = () => `${TC.status} | ${Object.keys(TC.done).length} zips | fouten ${TC.log.length}`;
+  // Robuust voor elke agent: TC.wait('KLAAR') wacht max 40 s (onder MCP-time-outs) en geeft de status terug;
+  // herhaal de call zolang het resultaat met 'NOG BEZIG' begint.
+  TC.wait = async (doel, maxMs = 40000) => {
+    const t0 = Date.now(), want = [].concat(doel);
+    while (Date.now() - t0 < maxMs) { const st = String(TC.status); if (want.some(w => st.startsWith(w)) || /^err/.test(st)) return st; await new Promise(r => setTimeout(r, 500)); }
+    return 'NOG BEZIG: ' + TC.status + ' (roep wait opnieuw aan)';
+  };
   return 'TC klaar';
 })();
