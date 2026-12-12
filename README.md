@@ -2,7 +2,7 @@
 
 [![CI/CD](https://github.com/Bruce188/toledo-cursus-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/Bruce188/toledo-cursus-sync/actions/workflows/ci.yml)
 
-Een Claude-skill voor studenten van de **Associatie KU Leuven**: iedereen die Toledo gebruikt (KU Leuven, Odisee, UCLL, Thomas More, VIVES, LUCA). De skill doet drie dingen:
+Een agent-skill (Claude, OpenCode, Codex, Antigravity) voor studenten van de **Associatie KU Leuven**: iedereen die Toledo gebruikt (KU Leuven, Odisee, UCLL, Thomas More, VIVES, LUCA). De skill doet drie dingen:
 
 1. **Downloaden**: al het cursusmateriaal uit Toledo (Blackboard Ultra), één zip per vak.
 2. **Ordenen**: alles uitpakken in `<n>e Fase/<Vak>/` volgens je ISP, samengevoegd met wat je al
