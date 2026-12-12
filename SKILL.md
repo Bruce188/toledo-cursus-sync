@@ -14,10 +14,10 @@ Bij problemen: references/details.md.
    c) **Alles nuttig uit het programma** (ISP-catalogus, incl. keuzetrajecten), zonder stage/mobiliteit/Turnitin
    Lees het ISP (KU Loket) voor code+fase. Bij b/c: tab → icts-p-toledo-bizz-ui.cloud.icts.kuleuven.be/learningUnits/enroll?query=X, laad `scripts/toledo_enroll.min.js` (zelfde CDN-regel), `TE.survey([codes])` → `TE.summary('2627')` → `TE.enroll([codes],'2627')`. Bewaar `TE.dump()` in `<map>/_llm/inschrijvingen.json`.
 3. Tab → ultra.edu.kuleuven.cloud/ultra/course. Laad crawler:
-   `s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Bruce188/toledo-cursus-sync@633d384/scripts/toledo_crawl.min.js';document.head.append(s)`
-   (faalt → plak scripts/toledo_crawl.min.js). Elke call apart; `TC.status`/`TE.status` zijn eigenschappen (geen functies), `TC.progress()` wel. Wacht per call max ~45 s (MCP-time-out), dan opnieuw pollen:
-   `TC.listCourses()` → `TC.selectCodes([codes])` → `TC.crawl()` → `TC.report()` (403 = afgesloten).
-4. `TC.setMap({CODE:['<n>e Fase','Vak']})`; bestaande map van zelfde vak hergebruiken. `TC.downloadAll()` tot ALLDONE.
+   `s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/Bruce188/toledo-cursus-sync@5a83def/scripts/toledo_crawl.min.js';document.head.append(s)`
+   (faalt → plak scripts/toledo_crawl.min.js). Wachten: `await TC.wait('<doel>')` / `await TE.wait('KLAAR')` (max 40 s; begint het resultaat met 'NOG BEZIG', roep opnieuw aan). Lees `status` niet zelf:
+   `TC.listCourses()`+`wait('courses')` → `TC.selectCodes([codes])` → `TC.crawl()`+`wait('CRAWLDONE')` → `TC.report()` (403 = afgesloten).
+4. `TC.setMap({CODE:['<n>e Fase','Vak']})`; bestaande map van zelfde vak hergebruiken. `TC.downloadAll()`+`wait('ALLDONE')`.
 5. Downloads koppelen; `python3 -I extract_zips.py <Downloads> <map>`.
 6. Zelfde vak/opvolger: vraag, dan `mv` (oud → submap "(oud curriculum)").
 7. Opruimen (verwijderen) enkel na toestemming van de student. Bij b/c, na bevestiging: `TE.unenroll(<toegevoegd uit inschrijvingen.json>)`, nooit andere. "Onbeschikbaar"/403 (vaak semester 2): ingeschreven laten en later opnieuw draaien (scheduled task).

@@ -20,7 +20,7 @@ Kies één browser-MCP en voeg die toe aan de MCP-config van je agent:
 2. MCP: `npx @playwright/mcp@latest --extension`, en kies het Toledo-tabblad.
 3. JS uitvoeren met `browser_evaluate` (`() => …`).
 
-Evaluate wacht op promises, maar een MCP-call heeft een time-out (bij `evaluate_script` ongeveer 60 s, zonder `timeout`-parameter). Wacht daarom per call hoogstens ~45 s en poll daarna opnieuw. `TC.status` is een eigenschap, `TC.progress()` een functie. Je kunt dus ook in één keer wachten: `async () => { TC.crawl(); while(!TC.status.startsWith('CRAWLDONE')) await new Promise(r=>setTimeout(r,1000)); return TC.report(); }`
+Een MCP-call heeft een time-out (bij `evaluate_script` ongeveer 60 s, en er is geen `timeout`-parameter). Gebruik daarom `async () => await TC.wait('CRAWLDONE')`: die wacht hoogstens 40 s. Begint het antwoord met 'NOG BEZIG', roep hem dan opnieuw aan. Je kunt dus ook in één keer wachten: `async () => { TC.crawl(); while(!TC.status.startsWith('CRAWLDONE')) await new Promise(r=>setTimeout(r,1000)); return TC.report(); }`
 
 ## Antigravity (agy)
 De browser-subagent (`/browser …`) stuurt Chrome aan via Chrome DevTools MCP en kan JS in de pagina uitvoeren. Werkt hij in een apart Chrome-profiel, log daar dan één keer in bij Toledo (met 2FA). Geef hem één taak per stap, bijvoorbeeld: "/browser Open <url>, voer deze JS uit en geef het resultaat terug: …".
